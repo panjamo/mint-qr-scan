@@ -4,7 +4,7 @@
 #                       dem ersten erkannten Code
 #   qr-scan.sh DATEI    PDF oder Bild (Nemo: Rechtsklick "QR-Code auslesen");
 #                       bei mehreren Codes erscheint eine Auswahlliste
-# Kein Hintergrundprozess. Braucht: qr-kamera.py, zbar-tools (libzbar), poppler-utils, python3-pil
+# Kein Hintergrundprozess. Braucht: qr-kamera.py, libzbar0t64, poppler-utils, python3-pil
 #
 # Kopiert wird nur auf Knopfdruck, weil CopyQ bei YouTube-/Mediathek-Links im
 # Clipboard sofort mpv startet (siehe clip-mpv.sh).
