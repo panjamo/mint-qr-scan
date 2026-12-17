@@ -1,0 +1,8 @@
+[Nemo Action]
+Name=QR-Code auslesen
+Comment=QR-Code aus PDF oder Bild lesen, dann öffnen oder kopieren
+Exec=@HOME@/.local/bin/qr-scan.sh %F
+Icon-Name=scanner
+Selection=s
+Extensions=pdf;png;jpg;jpeg;webp;gif;bmp;tif;tiff;
+Quote=double
