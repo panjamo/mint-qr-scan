@@ -4,7 +4,7 @@
 #                       dem ersten erkannten Code
 #   qr-scan.sh DATEI    PDF oder Bild (Nemo: Rechtsklick "QR-Code auslesen");
 #                       bei mehreren Codes erscheint eine Auswahlliste
-# Kein Hintergrundprozess. Braucht: zbar-tools, poppler-utils, python3-pil
+# Kein Hintergrundprozess. Braucht: qr-kamera.py, zbar-tools (libzbar), poppler-utils, python3-pil
 #
 # Kopiert wird nur auf Knopfdruck, weil CopyQ bei YouTube-/Mediathek-Links im
 # Clipboard sofort mpv startet (siehe clip-mpv.sh).
@@ -114,7 +114,6 @@ datei_scannen() {
 }
 
 kamera_scannen() {
-    command -v zbarcam >/dev/null || fehler "zbarcam fehlt. Bitte installieren: sudo apt install zbar-tools"
     [[ -e $GERAET ]] || fehler "Keine Kamera gefunden ($GERAET)."
 
     # Zweiter Tastendruck, während schon ein Scan läuft: nichts tun
@@ -122,9 +121,8 @@ kamera_scannen() {
     flock -n 9 || exit 0
 
     log="$tmp/log"
-    # -Sbinary: Rohbytes ausgeben. Ohne das rät zbar den Zeichensatz und macht aus
-    # UTF-8-Umlauten chinesische Zeichen (Kühn -> K羹hn).
-    text=$(zbarcam --raw --oneshot -Sdisable -Sqrcode.enable -Sbinary "$GERAET" 2>"$log" 9>&-)
+    # Eigenes kleines Vorschaufenster unten rechts, spiegelverkehrt
+    text=$("$(dirname -- "$(realpath -- "$0")")/qr-kamera.py" "$GERAET" 2>"$log" 9>&-)
     status=$?
     exec 9>&-
 
