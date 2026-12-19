@@ -208,7 +208,91 @@ copyq_hinzufuegen() {
     done
 }
 
+# WLAN-Freigabe: WIFI:T:WPA;S:Name;P:Passwort;H:true;;  (Sonderzeichen mit \ maskiert)
+wlan() {
+    local rest feld="" c i typ="" ssid="" pass="" versteckt=no art anzeige wahl status
+    [[ ${text^^} == WIFI:* ]] || return 1
+    rest="${text:5};"
+    for (( i = 0; i < ${#rest}; i++ )); do
+        c=${rest:i:1}
+        if [[ $c == "\\" ]]; then
+            i=$((i + 1)); feld+=${rest:i:1}
+        elif [[ $c == ";" ]]; then
+            case $feld in
+                [Tt]:*) typ=${feld:2}; typ=${typ^^} ;;
+                [Ss]:*) ssid=${feld:2} ;;
+                [Pp]:*) pass=${feld:2} ;;
+                [Hh]:[Tt][Rr][Uu][Ee]) versteckt=yes ;;
+            esac
+            feld=""
+        else
+            feld+=$c
+        fi
+    done
+    [[ $ssid ]] || return 1
+    [[ -z $typ && $pass ]] && typ=WPA
+    case $typ in
+        WPA|WPA2|WPA3|WPA/WPA2|WPA2/WPA3) art=wpa-psk ;;
+        SAE) art=sae ;;
+        ""|NOPASS) art="" pass="" ;;
+        *) return 1 ;;    # WEP, Firmen-WLAN: nur als Text anzeigen
+    esac
+
+    anzeige="WLAN-Zugang"$'\n\n'"Netzwerk: $ssid"$'\n'
+    if [[ $art ]]; then
+        anzeige+="Passwort: $pass"
+    else
+        anzeige+="Offenes Netz ohne Passwort"
+    fi
+    local knopf=()
+    [[ $pass ]] && knopf=(--extra-button="Passwort kopieren")
+    wahl=$(zenity --question --no-markup --title="$TITEL" --width=450 --text="$anzeige" \
+        --ok-label="Verbinden" --cancel-label="Abbrechen" "${knopf[@]}" 2>/dev/null)
+    status=$?
+    if [[ $wahl == "Passwort kopieren" ]]; then
+        text=$pass
+        kopieren "WLAN-Passwort kopiert."
+    elif (( status == 0 )); then
+        wlan_verbinden "$ssid" "$pass" "$art" "$versteckt"
+    fi
+    return 0
+}
+
+wlan_verbinden() {
+    local ssid=$1 pass=$2 art=$3 versteckt=$4 uuid="" neu="" u t meldung sicherheit=()
+    notify-send -i network-wireless "$TITEL" "Verbinde mit $ssid …"
+    nmcli radio wifi on >/dev/null 2>&1
+    nmcli -w 15 device wifi list --rescan yes >/dev/null 2>&1
+
+    # Gibt es schon ein Profil mit gleichem Namen und Passwort? Dann das nehmen.
+    while IFS=: read -r u t; do
+        [[ $t == 802-11-wireless ]] || continue
+        [[ $(nmcli -e no -g 802-11-wireless.ssid connection show "$u" 2>/dev/null) == "$ssid" ]] || continue
+        [[ $(nmcli -e no -s -g 802-11-wireless-security.psk connection show "$u" 2>/dev/null) == "$pass" ]] || continue
+        uuid=$u
+        break
+    done < <(nmcli -t -f UUID,TYPE connection show)
+
+    if [[ -z $uuid ]]; then
+        uuid=$(</proc/sys/kernel/random/uuid)
+        [[ $art ]] && sicherheit=(wifi-sec.key-mgmt "$art" wifi-sec.psk "$pass")
+        meldung=$(nmcli connection add type wifi ifname '*' con-name "$ssid" ssid "$ssid" \
+            connection.uuid "$uuid" wifi.hidden "$versteckt" "${sicherheit[@]}" 2>&1) ||
+            fehler "WLAN „$ssid“ konnte nicht angelegt werden:"$'\n\n'"$meldung"
+        neu=1
+    fi
+
+    if meldung=$(nmcli -w 45 connection up uuid "$uuid" 2>&1); then
+        notify-send -i network-wireless "$TITEL" "Verbunden mit $ssid."
+    else
+        # Nur das eben selbst angelegte Profil wieder entfernen
+        [[ $neu ]] && nmcli connection delete uuid "$uuid" >/dev/null 2>&1
+        fehler "Verbindung mit „$ssid“ hat nicht geklappt (außer Reichweite oder falsches Passwort?):"$'\n\n'"$meldung"
+    fi
+}
+
 girocode && exit 0
+wlan && exit 0
 
 anzeige=${text:0:1500}
 
