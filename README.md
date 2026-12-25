@@ -1,32 +1,40 @@
 # qr-scan
 
-QR-Codes lesen und dann im Browser öffnen oder kopieren.
+Liest QR-Codes mit der Laptop-Kamera oder aus PDF- und Bilddateien und bietet das Passende an:
 
-- `qr-scan.sh`: Kamera (`Ctrl+Super+Q`), Fenster unten rechts
-- `qr-scan.sh DATEI`: PDF oder Bild, auch per Rechtsklick in Nemo oder im Double Commander
+| Inhalt | Angebot |
+|---|---|
+| Link | im Browser öffnen oder kopieren |
+| GiroCode (Überweisung) | Felder einzeln in den Verlauf von CopyQ legen |
+| WLAN-Code | direkt verbinden oder Passwort kopieren |
+| sonstiger Text | kopieren |
 
-GiroCodes lassen sich feldweise in den CopyQ-Verlauf legen, WLAN-Codes direkt verbinden (NetworkManager).
-Kopiert wird nur auf Knopfdruck, weil CopyQ bei Videolinks sonst sofort mpv startet (`clip-mpv.sh` in `linux-werkzeuge`).
+## Bedienung
+
+- `Ctrl+Super+Q`: kleines Kamerafenster unten rechts. Code in das grüne Quadrat halten, Esc bricht ab.
+- `qr-scan.sh DATEI`: PDF oder Bild lesen. In Nemo auch per Rechtsklick „QR-Code auslesen“. Bei mehreren Codes erscheint eine Auswahl.
+
+Kopiert wird nur auf Knopfdruck. Es läuft kein Hintergrunddienst.
 
 ## Einrichten
 
-```
+Für Linux Mint / Ubuntu. Als normaler Benutzer, ohne sudo:
+
+```bash
 ./install.sh --pruefen   # zeigt nur, was fehlt
-./install.sh             # richtet ein, fragt vor sudo und vor dem Einschalten von Timern
+./install.sh             # richtet ein
 ```
 
-Beliebig oft ausführbar. Vorhandene andere Dateien werden als `.vorher` beiseitegelegt. Passwörter und Schlüssel
-sind nie im Repo; was von Hand nötig ist, steht am Ende der Ausgabe. `einrichten.sh` enthält die gemeinsamen
-Funktionen und ist in allen Repos gleich.
+Das Skript fragt, bevor es Pakete installiert, und lässt sich beliebig oft ausführen. Vorhandene andere Dateien
+legt es als `.vorher` beiseite. Was von Hand zu tun bleibt, steht am Ende der Ausgabe.
 
-## Aufbau
+## Anpassen
 
-- `bin/` → `~/.local/bin/`
-- `config/qr-scan.nemo_action` → `~/.local/share/nemo/actions/` (Vorlage)
+`QR_KAMERA=/dev/video1` wählt eine andere Kamera, `QR_BREITE=640` ein breiteres Vorschaufenster (sonst 480).
 
-Änderungen immer hier machen, nicht die Verknüpfungen ersetzen (z. B. mit `sed -i`). Sie wirken sofort.
-`.desktop`-Dateien sind Vorlagen (`@HOME@`): nach Änderungen `./install.sh` ausführen.
+Installiert werden Verknüpfungen in dieses Repo: Den Ordner also behalten und Änderungen hier machen, sie wirken sofort.
 
-## Geschichte
+---
 
-Entstanden mit Claude Code. Die Commits vor dem 25.12.2026 sind nachträglich aus alten Sessions wiederhergestellt; Zwischenstände innerhalb weniger Minuten sind zusammengefasst.
+Entstanden mit [Claude Code](https://claude.com/claude-code). `einrichten.sh` enthält die Funktionen von `install.sh` und ist in allen
+meinen Repos gleich.
