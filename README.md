@@ -1,4 +1,4 @@
-# qr-scan
+# mint-qr-scan
 
 Liest QR-Codes mit der Laptop-Kamera oder aus PDF- und Bilddateien und bietet das Passende an:
 
@@ -21,6 +21,8 @@ Kopiert wird nur auf Knopfdruck. Es läuft kein Hintergrunddienst.
 Für Linux Mint / Ubuntu. Als normaler Benutzer, ohne sudo:
 
 ```bash
+git clone https://github.com/panjamo/mint-qr-scan.git
+cd mint-qr-scan
 ./install.sh --pruefen   # zeigt nur, was fehlt
 ./install.sh             # richtet ein
 ```
